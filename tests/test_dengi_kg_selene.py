@@ -1,25 +1,25 @@
-from selene import browser, be, have
-from selene.support.conditions import be
+import pytest
+from pages.main_page import MainPage
 
-def test_selenium():
-    browser.open('https://astondev.ru/')
 
-    # Закрываем cookie-баннер, если он появился (ждём до 3 секунд)
-    cookie_button = browser.element(
-        "//button[contains(@class, 'cookie') or contains(., 'Подтверждаю')]"
+@pytest.fixture(scope='function', autouse=True)
+def driver():
+    from selenium import webdriver
+    driver = webdriver.Chrome()
+    yield driver
+    driver.quit()
+
+def test_selenium(driver):
+    page = MainPage(driver)
+    page.open_main_page()
+    page.fill_form(
+        name='Александр',
+        company='Aston',
+        phone='78879978787',
+        email='test@mail.ru',
+        message='Test message',
     )
-    if cookie_button.wait_until(be.clickable):  # wait_until ждёт до таймаута и возвращает True/False
-        cookie_button.click()
+    page.submit_form()
+    page.wait_for_success_message()
 
-    browser.element('[name="name"]').type('Александр')
-    browser.element('[name="company"]').type('Aston')
-    browser.element('[name="phone"]').type('78879978787')
-    browser.element('[name="email"]').type('test@mail.ru')
-    browser.element('[name="message"]').type('Test message')
-
-    browser.element('#form_button').click()
-
-    # Ждём появления сообщения и проверяем текст одним действием
-    browser.all("//*[contains(normalize-space(), 'отправлена')]").should(
-        have.size_greater_than_or_equal(1)
-    )
+    assert 'Заявка отправлена!' in page.get_success_message()
