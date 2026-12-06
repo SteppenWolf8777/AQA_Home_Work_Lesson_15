@@ -1,6 +1,7 @@
 from selene import browser, be, have
 from selene.support.conditions import be
 
+
 def test_selenium():
     browser.open('https://astondev.ru/')
 
