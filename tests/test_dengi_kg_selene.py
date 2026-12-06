@@ -1,14 +1,25 @@
-def test_selenium(driver):
-    driver.get('https://astondev.ru/')
-    search_box_1 = driver.find_element(By.NAME, 'name')
-    search_box_1.send_keys('Александр')
-    search_box_2 = driver.find_element(By.NAME, 'company')
-    search_box_2.send_keys('Aston')
-    search_box_3 = driver.find_element(By.NAME, 'phone')
-    search_box_3.send_keys('78879978787')
-    search_box_4 = driver.find_element(By.NAME, 'email')
-    search_box_4.send_keys('test@mail.ru')
-    search_box_5 = driver.find_element(By.NAME, 'message')
-    search_box_5.send_keys('Test message')
-    send_form = driver.find_element(By.CSS_SELECTOR, '#form_button')
-    send_form.click()
+from selene import browser, be, have
+from selene.support.conditions import be
+
+def test_selenium():
+    browser.open('https://astondev.ru/')
+
+    # Закрываем cookie-баннер, если он появился (ждём до 3 секунд)
+    cookie_button = browser.element(
+        "//button[contains(@class, 'cookie') or contains(., 'Подтверждаю')]"
+    )
+    if cookie_button.wait_until(be.clickable):  # wait_until ждёт до таймаута и возвращает True/False
+        cookie_button.click()
+
+    browser.element('[name="name"]').type('Александр')
+    browser.element('[name="company"]').type('Aston')
+    browser.element('[name="phone"]').type('78879978787')
+    browser.element('[name="email"]').type('test@mail.ru')
+    browser.element('[name="message"]').type('Test message')
+
+    browser.element('#form_button').click()
+
+    # Ждём появления сообщения и проверяем текст одним действием
+    browser.all("//*[contains(normalize-space(), 'отправлена')]").should(
+        have.size_greater_than_or_equal(1)
+    )
